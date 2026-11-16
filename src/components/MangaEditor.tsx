@@ -58,6 +58,7 @@ export default function MangaEditor() {
   const [past, setPast] = useState<EditorSnapshot[]>([]);
   const [future, setFuture] = useState<EditorSnapshot[]>([]);
   const dialogueHistoryRecorded = useRef(false);
+  const numericHistoryRecorded = useRef(false);
 
   const selectedBubble = bubbles.find(
     (bubble) => bubble.id === selectedBubbleId
@@ -110,6 +111,7 @@ function undo() {
   setSelectedPanelId(null);
   setSelectedBubbleId(null);
   dialogueHistoryRecorded.current = false;
+  numericHistoryRecorded.current = false;
 }
 
   function redo() {
@@ -132,6 +134,7 @@ function undo() {
     setSelectedPanelId(null);
     setSelectedBubbleId(null);
     dialogueHistoryRecorded.current = false;
+    numericHistoryRecorded.current = false;
   }
 
   function addPanel() {
@@ -376,6 +379,18 @@ function undo() {
   recordHistory();
   dialogueHistoryRecorded.current = true;
   }
+
+  function startNumericEdit() {
+  if (numericHistoryRecorded.current) return;
+
+  recordHistory();
+  numericHistoryRecorded.current = true;
+  }
+
+  function finishNumericEdit() {
+    numericHistoryRecorded.current = false;
+  }
+
   function moveBubble(id: string, x: number, y: number) {
     updateBubble(id, { x, y });
   }
@@ -592,7 +607,10 @@ function undo() {
 
       setPast([]);
       setFuture([]);
-
+      
+      dialogueHistoryRecorded.current = false;
+      numericHistoryRecorded.current = false;
+      
       setSelectedPanelId(null);
       setSelectedBubbleId(null);
     } catch (error) {
@@ -808,11 +826,15 @@ function undo() {
                     onChange={(event) => {
                       const value = event.target.valueAsNumber;
                       if (!Number.isFinite(value)) return;
+                      if (value === selectedBubble[property]) return;
+
+                      startNumericEdit();
 
                       updateBubble(selectedBubble.id, {
                         [property]: value,
                       });
                     }}
+                    onBlur={finishNumericEdit}
                     className="mt-1 w-full rounded border border-zinc-600 bg-zinc-900 px-3 py-2 text-white"
                   />
                 </label>
@@ -968,7 +990,7 @@ function undo() {
                   className="block text-sm capitalize"
                 >
                   {property}
-                  <input
+                <input
                     type="number"
                     min={0}
                     max={
@@ -980,11 +1002,15 @@ function undo() {
                     onChange={(event) => {
                       const value = event.target.valueAsNumber;
                       if (!Number.isFinite(value)) return;
+                      if (value === selectedPanel[property]) return;
+
+                      startNumericEdit();
 
                       updatePanel(selectedPanel.id, {
                         [property]: value,
                       });
                     }}
+                    onBlur={finishNumericEdit}
                     className="mt-1 w-full rounded border border-zinc-600 bg-zinc-900 px-3 py-2 text-white"
                   />
                 </label>
