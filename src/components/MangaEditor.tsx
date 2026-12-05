@@ -284,6 +284,7 @@ function undo() {
   function removeImage() {
     if (!selectedPanelId) return;
 
+    recordHistory();
     updatePanel(selectedPanelId, {
       image: undefined,
       imageX: 0,
@@ -296,6 +297,7 @@ function undo() {
   function resetCrop() {
     if (!selectedPanelId) return;
 
+    recordHistory();
     updatePanel(selectedPanelId, {
       imageX: 0,
       imageY: 0,
