@@ -1079,11 +1079,20 @@ function undo() {
                         step={1}
                         value={selectedPanel.imageX}
                         disabled={maxImageX === 0}
-                        onChange={(event) =>
-                          updatePanel(selectedPanel.id, {
-                            imageX: Number(event.target.value),
-                          })
-                        }
+                        onChange={(event) => {
+                      const value = Number(event.target.value);
+                      if (value === (selectedPanel.imageX ?? 0)) return;
+
+                      startNumericEdit();
+
+                      updatePanel(selectedPanel.id, {
+                        imageX: value,
+                      });
+                    }}
+                    onPointerUp={finishNumericEdit}
+                    onPointerCancel={finishNumericEdit}
+                    onKeyUp={finishNumericEdit}
+                    onBlur={finishNumericEdit}
                         className="mt-2 w-full disabled:opacity-50"
                       />
                       <span className="text-xs text-zinc-400">
@@ -1104,11 +1113,20 @@ function undo() {
                         step={1}
                         value={selectedPanel.imageY}
                         disabled={maxImageY === 0}
-                        onChange={(event) =>
-                          updatePanel(selectedPanel.id, {
-                            imageY: Number(event.target.value),
-                          })
-                        }
+                        onChange={(event) => {
+                      const value = Number(event.target.value);
+                      if (value === (selectedPanel.imageY ?? 0)) return;
+
+                      startNumericEdit();
+
+                      updatePanel(selectedPanel.id, {
+                        imageY: value,
+                      });
+                    }}
+                    onPointerUp={finishNumericEdit}
+                    onPointerCancel={finishNumericEdit}
+                    onKeyUp={finishNumericEdit}
+                    onBlur={finishNumericEdit}
                         className="mt-2 w-full disabled:opacity-50"
                       />
                       <span className="text-xs text-zinc-400">
@@ -1127,11 +1145,20 @@ function undo() {
                         max={3}
                         step={0.1}
                         value={selectedPanel.imageScale}
-                        onChange={(event) =>
-                          updatePanel(selectedPanel.id, {
-                            imageScale: Number(event.target.value),
-                          })
-                        }
+                        onChange={(event) => {
+                      const value = Number(event.target.value);
+                      if (value === (selectedPanel.imageScale ?? 1)) return;
+
+                      startNumericEdit();
+
+                      updatePanel(selectedPanel.id, {
+                        imageScale: value,
+                      });
+                    }}
+                    onPointerUp={finishNumericEdit}
+                    onPointerCancel={finishNumericEdit}
+                    onKeyUp={finishNumericEdit}
+                    onBlur={finishNumericEdit}
                         className="mt-2 w-full"
                       />
                       <span className="text-xs text-zinc-400">
