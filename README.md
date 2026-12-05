@@ -1,5 +1,8 @@
 # Manga Compositor
 
+[![CI](https://github.com/Srivats242/Automated-Manga-Page-Compositor/actions/workflows/ci.yml/badge.svg)](https://github.com/Srivats242/Automated-Manga-Page-Compositor/actions/workflows/ci.yml)
+
+
 A web-based manga page editor built with **Next.js, React, TypeScript, and Tailwind CSS**. Users can create custom manga layouts, upload artwork, add and customize speech bubbles, and export completed pages as PNG images.
 
 The application also supports saving and loading editable projects, allowing users to continue working on their manga compositions across sessions.
