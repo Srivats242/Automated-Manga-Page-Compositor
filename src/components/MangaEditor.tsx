@@ -927,11 +927,19 @@ function undo() {
                   max={8}
                   step={1}
                   value={selectedBubble.borderWidth ?? 2}
-                  onChange={(event) =>
+                  onChange={(event) => {
+                    const value = Number(event.target.value);
+                    if (value === (selectedBubble.borderWidth ?? 2)) return;
+
+                    startNumericEdit();
+
                     updateBubble(selectedBubble.id, {
-                      borderWidth: Number(event.target.value),
-                    })
-                  }
+                      borderWidth: value,
+                    });
+                  }}
+                  onPointerUp={finishNumericEdit}
+                  onPointerCancel={finishNumericEdit}
+                  onBlur={finishNumericEdit}
                   className="mt-2 w-full"
                 />
                 <span className="text-xs text-zinc-400">
@@ -944,11 +952,16 @@ function undo() {
                 <input
                   type="color"
                   value={selectedBubble.borderColor ?? "#000000"}
-                  onChange={(event) =>
+                  onChange={(event) => {
+                    if (event.target.value === (selectedBubble.borderColor ?? "#000000")) return;
+
+                    startNumericEdit();
+
                     updateBubble(selectedBubble.id, {
                       borderColor: event.target.value,
-                    })
-                  }
+                    });
+                  }}
+                  onBlur={finishNumericEdit}
                   className="mt-2 block h-10 w-full cursor-pointer"
                 />
               </label>
