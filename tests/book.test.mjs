@@ -15,3 +15,8 @@ test("legacy projects round trip without losing lettering", () => {
   assert.equal(legacy.version, 1);
   assert.deepEqual(parseBook(JSON.parse(JSON.stringify(legacy))), { pages: [page], active: 0 });
 });
+
+test("multi-page saves restore the open page", () => {
+  assert.equal(book.version, 2);
+  assert.deepEqual(parseBook(JSON.parse(JSON.stringify(book))), { pages: [page, blankPage()], active: 1 });
+});
