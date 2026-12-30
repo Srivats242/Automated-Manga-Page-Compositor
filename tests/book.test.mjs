@@ -66,3 +66,7 @@ test("rejection of duplicate identities across layer types", () => {
 test("rejection of empty layer identifiers", () => {
   assert.equal(isPage(withPanel({ id: " " })), false);
 });
+
+test("rejection of negative canvas offsets", () => {
+  assert.equal(isPage(withPanel({ x: -1 })), false);
+});
