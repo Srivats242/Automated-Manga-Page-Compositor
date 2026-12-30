@@ -40,3 +40,13 @@ function isBubble(item: unknown): item is SpeechBubble {
     (borderWidth === undefined || within(borderWidth, 1, 8)) &&
     (borderColor === undefined || (typeof borderColor === "string" && /^#[0-9a-f]{6}$/i.test(borderColor)));
 }
+
+export function isPage(value: unknown): value is Page {
+  if (!object(value)) return false;
+  const { panels, bubbles } = value;
+  if (!Array.isArray(panels) || !Array.isArray(bubbles) ||
+      panels.length + bubbles.length > MAX_LAYERS ||
+      !panels.every(isPanel) || !bubbles.every(isBubble)) return false;
+  const ids = [...panels, ...bubbles].map(layer => layer.id);
+  return new Set(ids).size === ids.length;
+}
