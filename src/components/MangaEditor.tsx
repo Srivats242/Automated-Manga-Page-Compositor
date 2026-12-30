@@ -7,7 +7,7 @@ import MangaPanel from "./MangaPanel";
 import type { SpeechBubble as SpeechBubbleType } from "../types/speechBubble";
 import SpeechBubble from "./SpeechBubble";
 
-import { blankPage, parseBook, projectData, type Page } from "../lib/book";
+import { MAX_PAGES, blankPage, parseBook, projectData, type Page } from "../lib/book";
 
 const PAGE_WIDTH = 600;
 const PAGE_HEIGHT = 850;
@@ -660,6 +660,11 @@ function undo() {
         <aside className="w-56 border-r border-zinc-700 bg-zinc-800 p-4">
           <h2 className="mb-2 font-semibold">Page {active + 1} of {book.length}</h2>
           <div className="tools">
+            <button disabled={book.length >= MAX_PAGES} onClick={() => {
+              const next = book.slice();
+              next.splice(active + 1, 0, blankPage());
+              openPage(next, active + 1);
+            }}>New page</button>
             {book.map((_, i) => (
               <button key={i} disabled={i === active} aria-current={i === active ? "page" : undefined}
                 onClick={() => openPage(book, i)}>{i + 1}</button>
