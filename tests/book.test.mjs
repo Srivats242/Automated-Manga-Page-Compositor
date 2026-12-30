@@ -98,3 +98,7 @@ test("rejection of unbounded artwork zoom", () => {
 test("rejection of unsupported artwork interaction modes", () => {
   assert.equal(isPage(withPanel({ imageMode: "rotate" })), false);
 });
+
+test("rejection of remote artwork exclusion", () => {
+  assert.equal(isPage(withPanel({ image: "https://example.org/image.jpg" })), false);
+});
