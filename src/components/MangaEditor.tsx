@@ -676,6 +676,11 @@ function undo() {
               next.splice(active + 1, 0, structuredClone(book[active]));
               openPage(next, active + 1);
             }}>Copy page</button>
+            <button disabled={book.length === 1} onClick={() => {
+              if (!window.confirm("Remove this page? This cannot be undone.")) return;
+              const next = book.filter((_, i) => i !== active);
+              openPage(next, Math.min(active, next.length - 1));
+            }}>Remove page</button>
           </div>
           <p className="text-sm text-zinc-400">
             Panels: {panels.length}
