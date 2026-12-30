@@ -54,3 +54,7 @@ test("active page outside the book", () => {
 test("corruption on an inactive page", () => {
   assert.throws(() => parseBook({ ...book, pages: [null, page] }));
 });
+
+test("missing legacy dialogue list", () => {
+  assert.throws(() => parseBook({ ...legacy, bubbles: undefined }));
+});
