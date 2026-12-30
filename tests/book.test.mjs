@@ -138,3 +138,7 @@ test("rejection of invalid tail visibility", () => {
 test("rejection of unsafe border declarations", () => {
   assert.equal(isPage(withBubble({ borderColor: "url(example)" })), false);
 });
+
+test("rejection of excessive border thickness", () => {
+  assert.equal(isPage(withBubble({ borderWidth: 9 })), false);
+});
