@@ -171,3 +171,12 @@ test("ignored reorder at stack boundaries", () => {
   assert.equal(move(start, 0, -1), start);
   assert.equal(move(start, 1, 2), start);
 });
+
+test("every template produces valid uniquely identified panels", () => {
+  for (const [name, rows] of Object.entries(layouts)) {
+    let next = 0;
+    const panels = arrange(rows, () => String(++next));
+    assert.ok(isPage({ panels, bubbles: [] }), name);
+    assert.equal(panels.length, rows.reduce((n, row) => n + row.length - 1, 0));
+  }
+});
