@@ -816,7 +816,7 @@ function undo() {
             ref={mangaPageRef}
             tabIndex={0}
             aria-label="Manga page"
-            className="relative mx-auto shrink-0 overflow-hidden bg-white shadow-2xl"
+            className="relative mx-auto shrink-0 bg-white shadow-2xl"
             style={{
               width: PAGE_WIDTH,
               height: PAGE_HEIGHT,
