@@ -112,4 +112,5 @@ export const layouts: Record<string, Row[]> = {
   "Parallel views": [[1, 1, 1]],
   "Daily strip": [[1, 1], [1, 1], [1, 1]],
   "Four squares": [[1, 1, 1], [1, 1, 1]],
+  "Yonkoma": [[1, 1], [1, 1], [1, 1], [1, 1]],
 };
