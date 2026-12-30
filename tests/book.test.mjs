@@ -34,3 +34,7 @@ test("unknown future versions", () => {
 test("nonstandard page dimensions", () => {
   assert.throws(() => parseBook({ ...legacy, pageWidth: 601 }));
 });
+
+test("empty books", () => {
+  assert.throws(() => parseBook({ ...book, pages: [] }));
+});
