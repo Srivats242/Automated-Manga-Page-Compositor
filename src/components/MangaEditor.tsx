@@ -750,6 +750,8 @@ function undo() {
               <h3 className="w-full text-sm font-medium">Layer order</h3>
               <button disabled={layerIndex === 0} onClick={() => reorder(layerIndex - 1)}>Lower</button>
               <button disabled={layerIndex === lastLayer} onClick={() => reorder(layerIndex + 1)}>Raise</button>
+              <button disabled={layerIndex === 0} onClick={() => reorder(0)}>To back</button>
+              <button disabled={layerIndex === lastLayer} onClick={() => reorder(lastLayer)}>To front</button>
             </div>
           )}
           <p className="text-sm text-zinc-400">
