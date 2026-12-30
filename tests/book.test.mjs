@@ -38,3 +38,7 @@ test("nonstandard page dimensions", () => {
 test("empty books", () => {
   assert.throws(() => parseBook({ ...book, pages: [] }));
 });
+
+test("page limit enforcement", () => {
+  assert.throws(() => parseBook({ ...book, pages: Array(MAX_PAGES + 1).fill(page) }));
+});
