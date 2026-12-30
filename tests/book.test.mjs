@@ -152,3 +152,7 @@ test("layer count boundary", () => {
 test("valid edge-aligned layers", () => {
   assert.ok(isPage(withPanel({ x: 500, y: 750 })));
 });
+
+test("embedded WebP compatibility", () => {
+  assert.ok(isPage(withPanel({ image: "data:image/webp;base64,QUJD" })));
+});
