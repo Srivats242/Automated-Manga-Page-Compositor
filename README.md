@@ -13,6 +13,37 @@ A web-based manga page editor built with **Next.js, React, TypeScript, and Tailw
 
 The application also supports saving and loading editable projects, allowing users to continue working on their manga compositions across sessions.
 
+## Moving a speech bubble
+
+[Download the editable night scene](docs/screenshots/night.json), open **Load Project**, and choose the JSON file. Drag the bubble from the sky toward the skyline. Use **Undo** to restore the starting position. Select **Export PNG** to save a flattened page.
+
+| Pointer drag in the editor | Actual PNG export |
+| --- | --- |
+| ![Speech bubble dragged across a night scene](docs/screenshots/drag.gif) | ![Finished three-panel night scene](docs/screenshots/finished.png) |
+
+[View the full editor screenshot](docs/screenshots/editor.png)
+
+## How the editor works
+
+~~~mermaid
+flowchart TD
+    Page[Next.js page] --> Editor[MangaEditor]
+    Editor --> Panels[MangaPanel]
+    Editor --> Bubbles[SpeechBubble]
+    Panels -->|Move, crop and resize| Editor
+    Bubbles -->|Move and resize| Editor
+    Editor --> Book[book.ts]
+    Book --> JSON[Editable project]
+    Editor --> Export[export.ts and html-to-image]
+    Export --> PNG[Active page PNG]
+~~~
+
+The editor owns the active page, selection and undo history. Panel and bubble components capture pointer movement and report geometry changes. A drag takes one history snapshot. The book helpers validate imported layers, arrange templates and reorder pages. PNG export removes editor controls and resets the layout margin so the right edge stays inside the image. All editing runs in the browser.
+
+## Verification
+
+Run `npm ci` followed by `npm run validate` with Node 22. The local run passed 44 tests, type checking, lint with one image-element warning, and a production build. [Tests](tests/book.test.mjs) cover layer edits, project round trips, invalid geometry, page names and export scales. A separate browser check loaded the night scene, dragged the bubble and verified the PNG dimensions and both side margins at 600 × 850, 1200 × 1700 and 1800 × 2550.
+
 ## Features
 
 ### Panel Management

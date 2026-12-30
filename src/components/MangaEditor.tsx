@@ -1,5 +1,6 @@
 "use client";
 
+import { exportSettings, pngName } from "../lib/export";
 import { toPng } from "html-to-image";
 import { useRef, useState } from "react";
 import type { MangaPanel as MangaPanelType } from "../types/manga";
@@ -596,15 +597,12 @@ function undo() {
       });
 
       const dataUrl = await toPng(mangaPageRef.current, {
-        width: PAGE_WIDTH,
-        height: PAGE_HEIGHT,
-        pixelRatio: resolution,
+        ...exportSettings(resolution),
         filter: node => !(node instanceof Element && node.hasAttribute("data-editor-only")),
-        backgroundColor: "#ffffff",
       });
 
       const link = document.createElement("a");
-      link.download = book.length === 1 ? "manga-page.png" : "manga-page-" + String(active + 1).padStart(2, "0") + ".png";
+      link.download = pngName(book.length, active);
       link.href = dataUrl;
       link.click();
     } catch (error) {
