@@ -620,6 +620,14 @@ function undo() {
       if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement ||
           target instanceof HTMLSelectElement || isExporting || event.altKey) return;
       const key = event.key.toLowerCase();
+      if (key === "escape") {
+        setSelectedPanelId(null);
+        setSelectedBubbleId(null);
+      }
+      if (key === "delete" && !event.repeat) {
+        if (selectedBubble) deleteBubble();
+        else if (selectedPanel) deletePanel();
+      }
       if (event.ctrlKey || event.metaKey) {
         if (key === "z" || key === "y") {
           event.preventDefault();
