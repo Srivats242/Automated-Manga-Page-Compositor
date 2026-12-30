@@ -176,7 +176,7 @@ export default function MangaPanel({
           />
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-zinc-400">
-            Empty Panel
+            <span data-editor-only>Empty Panel</span>
           </div>
         )}
       </div>
