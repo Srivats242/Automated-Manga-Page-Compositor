@@ -114,4 +114,5 @@ export const layouts: Record<string, Row[]> = {
   "Four squares": [[1, 1, 1], [1, 1, 1]],
   "Yonkoma": [[1, 1], [1, 1], [1, 1], [1, 1]],
   "Six beats": [[1, 1, 1], [1, 1, 1], [1, 1, 1]],
+  "Opening scene": [[2, 1], [1, 1, 1]],
 };
