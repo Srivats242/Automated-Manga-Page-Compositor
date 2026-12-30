@@ -109,4 +109,5 @@ export function arrange(rows: Row[], id: () => string): MangaPanel[] {
 export const layouts: Record<string, Row[]> = {
   "Splash": [[1, 1]],
   "Two beats": [[1, 1], [1, 1]],
+  "Parallel views": [[1, 1, 1]],
 };
