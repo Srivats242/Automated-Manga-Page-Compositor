@@ -70,3 +70,7 @@ test("rejection of empty layer identifiers", () => {
 test("rejection of negative canvas offsets", () => {
   assert.equal(isPage(withPanel({ x: -1 })), false);
 });
+
+test("rejection of right edge overflow", () => {
+  assert.equal(isPage(withPanel({ x: 501 })), false);
+});
