@@ -7,7 +7,7 @@ import MangaPanel from "./MangaPanel";
 import type { SpeechBubble as SpeechBubbleType } from "../types/speechBubble";
 import SpeechBubble from "./SpeechBubble";
 
-import { MAX_PAGES, blankPage, parseBook, projectData, type Page } from "../lib/book";
+import { move, MAX_PAGES, blankPage, parseBook, projectData, type Page } from "../lib/book";
 
 const PAGE_WIDTH = 600;
 const PAGE_HEIGHT = 850;
@@ -676,6 +676,12 @@ function undo() {
               next.splice(active + 1, 0, structuredClone(book[active]));
               openPage(next, active + 1);
             }}>Copy page</button>
+            {[-1, 1].map(delta => (
+              <button key={delta} disabled={!book[active + delta]}
+                onClick={() => openPage(move(book, active, active + delta), active + delta)}>
+                {delta < 0 ? "Earlier" : "Later"}
+              </button>
+            ))}
             <button disabled={book.length === 1} onClick={() => {
               if (!window.confirm("Remove this page? This cannot be undone.")) return;
               const next = book.filter((_, i) => i !== active);
