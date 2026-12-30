@@ -1,5 +1,11 @@
 # Manga Compositor
 
+**[Launch Manga Compositor](https://srivats242.github.io/Automated-Manga-Page-Compositor/)**
+
+Choose a template, add artwork and dialogue, then export a PNG. Artwork stays in your browser. Save a project file to keep an editable copy.
+
+GitHub Actions builds the static editor with `PAGES_BUILD=1 npm run build` and publishes `out/` to GitHub Pages on pushes to `main`.
+
 [![CI](https://github.com/Srivats242/Automated-Manga-Page-Compositor/actions/workflows/ci.yml/badge.svg)](https://github.com/Srivats242/Automated-Manga-Page-Compositor/actions/workflows/ci.yml)
 
 
