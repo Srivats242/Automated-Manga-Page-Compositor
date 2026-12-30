@@ -35,3 +35,5 @@ body {
 .tools button[aria-current] { background: #1d4ed8; opacity: 1; }
 button:enabled { cursor: pointer; }
 button:focus-visible, select:focus-visible { outline: 3px solid #7dd3fc; outline-offset: 2px; }
+
+.tools button[aria-pressed="true"] { background: #1e40af; border-color: #93c5fd; }
