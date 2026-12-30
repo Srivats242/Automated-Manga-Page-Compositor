@@ -90,3 +90,7 @@ test("rejection of undersized dialogue boxes", () => {
 test("rejection of nonfinite crop coordinates", () => {
   assert.equal(isPage(withPanel({ imageX: Infinity })), false);
 });
+
+test("rejection of unbounded artwork zoom", () => {
+  assert.equal(isPage(withPanel({ imageScale: 4 })), false);
+});
