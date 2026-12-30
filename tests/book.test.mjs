@@ -74,3 +74,7 @@ test("rejection of negative canvas offsets", () => {
 test("rejection of right edge overflow", () => {
   assert.equal(isPage(withPanel({ x: 501 })), false);
 });
+
+test("rejection of bottom edge overflow", () => {
+  assert.equal(isPage(withBubble({ y: 751 })), false);
+});
