@@ -161,3 +161,7 @@ test("nonmutating forward reorder", () => {
   const start = Object.freeze(["a", "b", "c"]);
   assert.deepEqual(move(start, 0, 2), ["b", "c", "a"]);
 });
+
+test("backward page movement", () => {
+  assert.deepEqual(move([1, 2, 3], 2, 0), [3, 1, 2]);
+});
