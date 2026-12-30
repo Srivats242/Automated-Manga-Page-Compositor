@@ -20,3 +20,12 @@ function rectangle(item: Record<string, unknown>, width: number, height: number)
     within(item.width, width, 600) && within(item.height, height, 850) &&
     within(item.x, 0, 600 - item.width) && within(item.y, 0, 850 - item.height);
 }
+
+function isPanel(item: unknown): item is MangaPanel {
+  return object(item) && rectangle(item, 50, 50) &&
+    within(item.imageScale, 1, 3) && within(item.imageX, -600, 600) &&
+    within(item.imageY, -850, 850) &&
+    (item.imageMode === "panel" || item.imageMode === "artwork") &&
+    (item.image === undefined || (typeof item.image === "string" &&
+      /^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/]+={0,2}$/.test(item.image)));
+}
