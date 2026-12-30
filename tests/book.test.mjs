@@ -126,3 +126,7 @@ test("rejection of unsupported thought shapes", () => {
 test("rejection of invalid text alignment", () => {
   assert.equal(isPage(withBubble({ textAlign: "top" })), false);
 });
+
+test("rejection of nonboolean style toggles", () => {
+  assert.equal(isPage(withBubble({ bold: "false" })), false);
+});
