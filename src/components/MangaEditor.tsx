@@ -7,7 +7,7 @@ import MangaPanel from "./MangaPanel";
 import type { SpeechBubble as SpeechBubbleType } from "../types/speechBubble";
 import SpeechBubble from "./SpeechBubble";
 
-import { MAX_BYTES, move, MAX_PAGES, blankPage, parseBook, projectData, type Page } from "../lib/book";
+import { MAX_LAYERS, MAX_BYTES, move, MAX_PAGES, blankPage, parseBook, projectData, type Page } from "../lib/book";
 
 const PAGE_WIDTH = 600;
 const PAGE_HEIGHT = 850;
@@ -141,7 +141,14 @@ function undo() {
     numericHistoryRecorded.current = false;
   }
 
+  function layerLimit() {
+    if (panels.length + bubbles.length < MAX_LAYERS) return false;
+    alert("Page full. Add a new page to keep editing.");
+    return true;
+  }
+
   function addPanel() {
+    if (layerLimit()) return;
     recordHistory();
 
     const newPanel: MangaPanelType = {
@@ -235,6 +242,7 @@ function undo() {
   }
 
   function duplicatePanel() {
+    if (layerLimit()) return;
     if (!selectedPanel) return;
 
     recordHistory();
@@ -310,6 +318,7 @@ function undo() {
   }
   
   function addBubble() {
+    if (layerLimit()) return;
     recordHistory();
 
     const bubble: SpeechBubbleType = {
@@ -432,6 +441,7 @@ function undo() {
   }
 
   function duplicateBubble() {
+    if (layerLimit()) return;
     if (!selectedBubble) return;
 
     recordHistory();
