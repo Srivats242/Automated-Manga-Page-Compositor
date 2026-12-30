@@ -715,10 +715,10 @@ function undo() {
           </p>
         </aside>
 
-        <section className="flex flex-1 items-start justify-center overflow-auto bg-zinc-700 p-10">
+        <section className="flex min-w-0 flex-1 items-start overflow-auto bg-zinc-700 p-3 sm:p-8">
           <div
             ref={mangaPageRef}
-            className="relative shrink-0 bg-white shadow-2xl"
+            className="relative mx-auto shrink-0 overflow-hidden bg-white shadow-2xl"
             style={{
               width: PAGE_WIDTH,
               height: PAGE_HEIGHT,
