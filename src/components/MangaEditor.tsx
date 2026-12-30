@@ -602,7 +602,7 @@ function undo() {
   }
 
   return (
-    <main className="min-h-screen bg-zinc-900 text-white">
+    <main inert={isExporting} aria-busy={isExporting} className="min-h-screen bg-zinc-900 text-white">
       <header className="flex min-h-16 flex-wrap gap-3 py-3 items-center justify-between border-b border-zinc-700 px-6">
         <h1 className="text-xl font-bold">
           Manga Compositor
