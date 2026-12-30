@@ -615,7 +615,20 @@ function undo() {
   }
 
   return (
-    <main inert={isExporting} aria-busy={isExporting} className="min-h-screen bg-zinc-900 text-white">
+    <main onKeyDown={event => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement ||
+          target instanceof HTMLSelectElement || isExporting || event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (event.ctrlKey || event.metaKey) {
+        if (key === "z" || key === "y") {
+          event.preventDefault();
+          if (key === "y" || event.shiftKey) redo();
+          else undo();
+        }
+        return;
+      }
+    }} inert={isExporting} aria-busy={isExporting} className="min-h-screen bg-zinc-900 text-white">
       <header className="flex min-h-16 flex-wrap gap-3 py-3 items-center justify-between border-b border-zinc-700 px-6">
         <h1 className="text-xl font-bold">
           Manga Compositor
@@ -779,6 +792,8 @@ function undo() {
         <section className="flex min-w-0 flex-1 items-start overflow-auto bg-zinc-700 p-3 sm:p-8">
           <div
             ref={mangaPageRef}
+            tabIndex={0}
+            aria-label="Manga page"
             className="relative mx-auto shrink-0 overflow-hidden bg-white shadow-2xl"
             style={{
               width: PAGE_WIDTH,
