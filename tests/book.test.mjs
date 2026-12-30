@@ -106,3 +106,7 @@ test("rejection of remote artwork exclusion", () => {
 test("rejection of SVG exclusion", () => {
   assert.equal(isPage(withPanel({ image: "data:image/svg+xml;base64,QQ==" })), false);
 });
+
+test("rejection of malformed image payload", () => {
+  assert.equal(isPage(withPanel({ image: "data:image/png;base64,??" })), false);
+});
