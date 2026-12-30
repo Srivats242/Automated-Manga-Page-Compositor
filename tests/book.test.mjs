@@ -46,3 +46,7 @@ test("page limit enforcement", () => {
 test("fractional active index", () => {
   assert.throws(() => parseBook({ ...book, active: 0.5 }));
 });
+
+test("active page outside the book", () => {
+  assert.throws(() => parseBook({ ...book, active: 2 }));
+});
