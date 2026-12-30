@@ -82,3 +82,7 @@ test("rejection of bottom edge overflow", () => {
 test("rejection of undersized art panels", () => {
   assert.equal(isPage(withPanel({ height: 49 })), false);
 });
+
+test("rejection of undersized dialogue boxes", () => {
+  assert.equal(isPage(withBubble({ width: 79 })), false);
+});
