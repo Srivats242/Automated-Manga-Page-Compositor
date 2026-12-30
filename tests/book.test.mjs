@@ -134,3 +134,7 @@ test("rejection of nonboolean style toggles", () => {
 test("rejection of invalid tail visibility", () => {
   assert.equal(isPage(withBubble({ showTail: 1 })), false);
 });
+
+test("rejection of unsafe border declarations", () => {
+  assert.equal(isPage(withBubble({ borderColor: "url(example)" })), false);
+});
