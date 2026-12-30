@@ -78,3 +78,34 @@ export function move<T>(items: T[], from: number, to: number): T[] {
   result.splice(to, 0, ...result.splice(from, 1));
   return result;
 }
+
+
+type Row = [height: number, ...widths: number[]];
+
+export function arrange(rows: Row[], id: () => string): MangaPanel[] {
+  const gap = 12;
+  const sum = (weights: number[]) => weights.reduce((total, n) => total + n, 0);
+  const heightUnits = sum(rows.map(row => row[0]));
+  const available = 850 - 40 - gap * (rows.length - 1);
+  let y = 20;
+  return rows.flatMap(([weight, ...widths], row) => {
+    const height = row === rows.length - 1 ? 830 - y : Math.round(available * weight / heightUnits);
+    let x = 20;
+    const panels = widths.map((w, col) => {
+      const width = col === widths.length - 1 ? 580 - x :
+        Math.round((560 - gap * (widths.length - 1)) * w / sum(widths));
+      const panel: MangaPanel = {
+        id: id(), x, y, width, height, imageMode: "panel",
+        imageX: 0, imageY: 0, imageScale: 1,
+      };
+      x += width + gap;
+      return panel;
+    });
+    y += height + gap;
+    return panels;
+  });
+}
+
+export const layouts: Record<string, Row[]> = {
+  "Splash": [[1, 1]],
+};
