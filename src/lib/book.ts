@@ -63,3 +63,10 @@ export function parseBook(raw: unknown): { pages: Page[]; active: number } {
     throw new Error("Invalid pages or unsupported project version.");
   return { pages, active };
 }
+
+export function projectData(pages: Page[], active: number) {
+  const size = { pageWidth: 600, pageHeight: 850 };
+  return pages.length === 1
+    ? { version: 1, ...size, panels: pages[0].panels, bubbles: pages[0].bubbles }
+    : { version: 2, ...size, pages, active };
+}
