@@ -142,3 +142,9 @@ test("rejection of unsafe border declarations", () => {
 test("rejection of excessive border thickness", () => {
   assert.equal(isPage(withBubble({ borderWidth: 9 })), false);
 });
+
+test("layer count boundary", () => {
+  const panels = Array.from({ length: MAX_LAYERS }, (_, i) => ({ ...panel, id: String(i) }));
+  assert.ok(isPage({ panels, bubbles: [] }));
+  assert.equal(isPage({ panels, bubbles: [bubble] }), false);
+});
