@@ -94,3 +94,7 @@ test("rejection of nonfinite crop coordinates", () => {
 test("rejection of unbounded artwork zoom", () => {
   assert.equal(isPage(withPanel({ imageScale: 4 })), false);
 });
+
+test("rejection of unsupported artwork interaction modes", () => {
+  assert.equal(isPage(withPanel({ imageMode: "rotate" })), false);
+});
