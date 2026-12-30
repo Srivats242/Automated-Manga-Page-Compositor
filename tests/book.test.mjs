@@ -50,3 +50,7 @@ test("fractional active index", () => {
 test("active page outside the book", () => {
   assert.throws(() => parseBook({ ...book, active: 2 }));
 });
+
+test("corruption on an inactive page", () => {
+  assert.throws(() => parseBook({ ...book, pages: [null, page] }));
+});
