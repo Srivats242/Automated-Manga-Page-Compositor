@@ -803,7 +803,11 @@ function undo() {
             </div>
           </details>
           <p className="text-sm text-zinc-400">
-            Panels: {panels.length}
+            Panels: {panels.length} · Bubbles: {bubbles.length}
+          </p>
+          <p className="mt-3 text-xs leading-5 text-zinc-300">
+            Arrow keys move a selection. Hold Shift for 10 pixels. Escape deselects.
+            Undo history resets when switching pages.
           </p>
         </aside>
 
