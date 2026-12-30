@@ -58,3 +58,7 @@ test("corruption on an inactive page", () => {
 test("missing legacy dialogue list", () => {
   assert.throws(() => parseBook({ ...legacy, bubbles: undefined }));
 });
+
+test("rejection of duplicate identities across layer types", () => {
+  assert.equal(isPage(withBubble({ id: panel.id })), false);
+});
