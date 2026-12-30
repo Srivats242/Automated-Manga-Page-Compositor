@@ -114,3 +114,7 @@ test("rejection of malformed image payload", () => {
 test("rejection of nontext dialogue", () => {
   assert.equal(isPage(withBubble({ text: 123 })), false);
 });
+
+test("rejection of invalid typography bounds", () => {
+  assert.equal(isPage(withBubble({ fontSize: 49 })), false);
+});
