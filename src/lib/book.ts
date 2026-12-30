@@ -117,4 +117,5 @@ export const layouts: Record<string, Row[]> = {
   "Opening scene": [[2, 1], [1, 1, 1]],
   "Final reveal": [[1, 1, 1], [2, 1]],
   "Conversation": [[1, 1], [2, 1, 1], [1, 1]],
+  "Reaction shot": [[1, 2, 1], [1, 1, 2], [1, 1]],
 };
