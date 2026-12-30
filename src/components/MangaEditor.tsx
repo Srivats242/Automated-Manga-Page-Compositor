@@ -636,6 +636,16 @@ function undo() {
         }
         return;
       }
+      const item = selectedBubble ?? selectedPanel;
+      if (item && ["ArrowUp", "ArrowDown", "ArrowRight", "ArrowLeft"].includes(event.key)) {
+        event.preventDefault();
+        if (!event.repeat) recordHistory();
+        const step = event.shiftKey ? 10 : 1;
+        const x = item.x + (key === "arrowleft" ? -step : key === "arrowright" ? step : 0);
+        const y = item.y + (key === "arrowup" ? -step : key === "arrowdown" ? step : 0);
+        if (selectedBubble) moveBubble(item.id, x, y);
+        else movePanel(item.id, x, y);
+      }
     }} inert={isExporting} aria-busy={isExporting} className="min-h-screen bg-zinc-900 text-white">
       <header className="flex min-h-16 flex-wrap gap-3 py-3 items-center justify-between border-b border-zinc-700 px-6">
         <h1 className="text-xl font-bold">
