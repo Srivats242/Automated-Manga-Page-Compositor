@@ -51,6 +51,7 @@ export default function MangaEditor() {
   const [active, setActive] = useState(0);
   const [panels, setPanels] = useState<MangaPanelType[]>([]);
   const [selectedPanelId, setSelectedPanelId] = useState<string | null>(null);
+  const pendingImage = useRef<FileReader | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const projectInputRef = useRef<HTMLInputElement>(null);
   const mangaPageRef = useRef<HTMLDivElement>(null);
@@ -279,7 +280,10 @@ function undo() {
       return alert("Choose artwork up to 10 MiB.");
     }
     const panelId = selectedPanelId;
+    pendingImage.current?.abort();
     const reader = new FileReader();
+    pendingImage.current = reader;
+    recordHistory();
 
     reader.onerror = () => alert("Artwork could not be read.");
     reader.onload = () => {
@@ -502,6 +506,7 @@ function undo() {
   const book = pages.map((page, index) => index === active ? { panels, bubbles } : page);
 
   function openPage(next: Page[], index: number) {
+    pendingImage.current?.abort();
     setPages(next);
     setActive(index);
     setPanels(next[index].panels);
