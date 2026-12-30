@@ -70,3 +70,11 @@ export function projectData(pages: Page[], active: number) {
     ? { version: 1, ...size, panels: pages[0].panels, bubbles: pages[0].bubbles }
     : { version: 2, ...size, pages, active };
 }
+
+export function move<T>(items: T[], from: number, to: number): T[] {
+  if (from === to || !Number.isInteger(from) || !Number.isInteger(to) ||
+      from < 0 || to < 0 || from >= items.length || to >= items.length) return items;
+  const result = items.slice();
+  result.splice(to, 0, ...result.splice(from, 1));
+  return result;
+}
