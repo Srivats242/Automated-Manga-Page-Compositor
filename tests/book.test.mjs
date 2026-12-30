@@ -118,3 +118,7 @@ test("rejection of nontext dialogue", () => {
 test("rejection of invalid typography bounds", () => {
   assert.equal(isPage(withBubble({ fontSize: 49 })), false);
 });
+
+test("rejection of unsupported thought shapes", () => {
+  assert.equal(isPage(withBubble({ shape: "star" })), false);
+});
