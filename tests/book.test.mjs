@@ -201,3 +201,32 @@ test("template margins absorb integer rounding", () => {
     assert.equal(Math.max(...panels.map(p => p.y + p.height)), 830);
   }
 });
+
+import { exportSettings, pngName } from "../src/lib/export.ts";
+
+test("export resets responsive centering and preserves the logical canvas", () => {
+  for (const scale of [1, 2, 3]) {
+    const opts = exportSettings(scale);
+    assert.equal(opts.style.margin, "0");
+    assert.equal(opts.style.marginInline, "0");
+    assert.equal(opts.width * opts.pixelRatio, 600 * scale);
+    assert.equal(opts.height * opts.pixelRatio, 850 * scale);
+  }
+  assert.throws(() => exportSettings(0), RangeError);
+});
+
+test("export names follow the current page after reordering", () => {
+  assert.equal(pngName(1, 0), "manga-page.png");
+  assert.equal(pngName(12, 1), "manga-page-02.png");
+  assert.equal(pngName(12, 11), "manga-page-12.png");
+  assert.throws(() => pngName(2, 2), RangeError);
+});
+
+test("editing a restored copy leaves the saved book unchanged", () => {
+  const saved = JSON.stringify(book);
+  const restored = parseBook(JSON.parse(saved));
+  restored.pages[0].bubbles[0].text = "New line";
+  restored.pages[0].panels[0].x = 7;
+  assert.equal(JSON.stringify(book), saved);
+  assert.equal(parseBook(JSON.parse(saved)).pages[0].panels[0].x, 0);
+});
