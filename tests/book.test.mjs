@@ -110,3 +110,7 @@ test("rejection of SVG exclusion", () => {
 test("rejection of malformed image payload", () => {
   assert.equal(isPage(withPanel({ image: "data:image/png;base64,??" })), false);
 });
+
+test("rejection of nontext dialogue", () => {
+  assert.equal(isPage(withBubble({ text: 123 })), false);
+});
