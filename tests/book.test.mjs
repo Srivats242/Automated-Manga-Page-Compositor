@@ -42,3 +42,7 @@ test("empty books", () => {
 test("page limit enforcement", () => {
   assert.throws(() => parseBook({ ...book, pages: Array(MAX_PAGES + 1).fill(page) }));
 });
+
+test("fractional active index", () => {
+  assert.throws(() => parseBook({ ...book, active: 0.5 }));
+});
