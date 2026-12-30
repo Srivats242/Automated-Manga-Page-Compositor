@@ -599,6 +599,7 @@ function undo() {
         width: PAGE_WIDTH,
         height: PAGE_HEIGHT,
         pixelRatio: resolution,
+        filter: node => !(node instanceof Element && node.hasAttribute("data-editor-only")),
         backgroundColor: "#ffffff",
       });
 
