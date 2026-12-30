@@ -62,3 +62,7 @@ test("missing legacy dialogue list", () => {
 test("rejection of duplicate identities across layer types", () => {
   assert.equal(isPage(withBubble({ id: panel.id })), false);
 });
+
+test("rejection of empty layer identifiers", () => {
+  assert.equal(isPage(withPanel({ id: " " })), false);
+});
