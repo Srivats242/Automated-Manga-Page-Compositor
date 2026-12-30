@@ -30,3 +30,7 @@ test("blank pages own their layer arrays", () => {
 test("unknown future versions", () => {
   assert.throws(() => parseBook({ ...book, version: 3 }));
 });
+
+test("nonstandard page dimensions", () => {
+  assert.throws(() => parseBook({ ...legacy, pageWidth: 601 }));
+});
