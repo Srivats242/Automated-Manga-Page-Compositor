@@ -678,8 +678,8 @@ function undo() {
       </div>
       </header>
 
-      <div className="flex min-h-[calc(100vh-4rem)]">
-        <aside className="w-56 border-r border-zinc-700 bg-zinc-800 p-4">
+      <div className="flex flex-col xl:flex-row min-h-[calc(100vh-4rem)]">
+        <aside className="xl:w-56 shrink-0 border-r border-zinc-700 bg-zinc-800 p-4">
           <h2 className="mb-2 font-semibold">Page {active + 1} of {book.length}</h2>
           <div className="tools">
             <button disabled={book.length >= MAX_PAGES} onClick={() => {
@@ -761,7 +761,7 @@ function undo() {
           </div>
         </section>
 
-        <aside className="w-64 shrink-0 border-l border-zinc-700 bg-zinc-800 p-4">
+        <aside className="xl:w-64 shrink-0 border-l border-zinc-700 bg-zinc-800 p-4">
           <h2 className="mb-5 font-semibold">Properties</h2>
 
           
