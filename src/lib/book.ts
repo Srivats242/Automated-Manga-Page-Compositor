@@ -29,3 +29,14 @@ function isPanel(item: unknown): item is MangaPanel {
     (item.image === undefined || (typeof item.image === "string" &&
       /^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/]+={0,2}$/.test(item.image)));
 }
+
+function isBubble(item: unknown): item is SpeechBubble {
+  if (!object(item) || !rectangle(item, 80, 60)) return false;
+  const { shape, textAlign, borderColor, borderWidth } = item;
+  return typeof item.text === "string" && within(item.fontSize, 10, 48) &&
+    [item.bold, item.italic, item.showTail].every(v => v === undefined || typeof v === "boolean") &&
+    (shape === undefined || shape === "oval" || shape === "rectangle" || shape === "thought") &&
+    (textAlign === undefined || textAlign === "left" || textAlign === "right" || textAlign === "center") &&
+    (borderWidth === undefined || within(borderWidth, 1, 8)) &&
+    (borderColor === undefined || (typeof borderColor === "string" && /^#[0-9a-f]{6}$/i.test(borderColor)));
+}
