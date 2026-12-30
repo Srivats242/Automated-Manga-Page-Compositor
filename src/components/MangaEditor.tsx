@@ -7,7 +7,7 @@ import MangaPanel from "./MangaPanel";
 import type { SpeechBubble as SpeechBubbleType } from "../types/speechBubble";
 import SpeechBubble from "./SpeechBubble";
 
-import { MAX_LAYERS, MAX_BYTES, move, MAX_PAGES, blankPage, parseBook, projectData, type Page } from "../lib/book";
+import { arrange, layouts, MAX_LAYERS, MAX_BYTES, move, MAX_PAGES, blankPage, parseBook, projectData, type Page } from "../lib/book";
 
 const PAGE_WIDTH = 600;
 const PAGE_HEIGHT = 850;
@@ -716,6 +716,22 @@ function undo() {
               const next = book.filter((_, i) => i !== active);
               openPage(next, Math.min(active, next.length - 1));
             }}>Remove page</button>
+          </div>
+          <div className="tools">
+            <label htmlFor="layout">Panel template</label>
+            <select id="layout" value="" onChange={event => {
+              const rows = layouts[event.target.value];
+              if (!rows) return;
+              const draft = arrange(rows, () => crypto.randomUUID());
+              if (draft.length + bubbles.length > MAX_LAYERS) return alert("Too many layers.");
+              if (panels.length && !window.confirm("Replace panels and artwork? Dialogue will stay.")) return;
+              recordHistory();
+              setPanels(draft);
+              setSelectedPanelId(null);
+            }}>
+              <option value="" disabled>Choose layout</option>
+              {Object.keys(layouts).map(name => <option key={name}>{name}</option>)}
+            </select>
           </div>
           <p className="text-sm text-zinc-400">
             Panels: {panels.length}
