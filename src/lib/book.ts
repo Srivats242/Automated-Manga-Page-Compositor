@@ -50,3 +50,16 @@ export function isPage(value: unknown): value is Page {
   const ids = [...panels, ...bubbles].map(layer => layer.id);
   return new Set(ids).size === ids.length;
 }
+
+export function parseBook(raw: unknown): { pages: Page[]; active: number } {
+  if (!object(raw) || raw.pageWidth !== 600 || raw.pageHeight !== 850)
+    throw new Error("Expected a 600 by 850 project.");
+  if (raw.version === 1 && isPage(raw))
+    return { pages: [{ panels: raw.panels, bubbles: raw.bubbles }], active: 0 };
+  const { pages, active } = raw;
+  if (raw.version !== 2 || !Array.isArray(pages) || !pages.length ||
+      pages.length > MAX_PAGES || !pages.every(isPage) ||
+      !within(active, 0, pages.length - 1) || !Number.isInteger(active))
+    throw new Error("Invalid pages or unsupported project version.");
+  return { pages, active };
+}
