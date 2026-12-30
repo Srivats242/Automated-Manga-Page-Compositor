@@ -156,3 +156,8 @@ test("valid edge-aligned layers", () => {
 test("embedded WebP compatibility", () => {
   assert.ok(isPage(withPanel({ image: "data:image/webp;base64,QUJD" })));
 });
+
+test("nonmutating forward reorder", () => {
+  const start = Object.freeze(["a", "b", "c"]);
+  assert.deepEqual(move(start, 0, 2), ["b", "c", "a"]);
+});
