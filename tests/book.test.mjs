@@ -130,3 +130,7 @@ test("rejection of invalid text alignment", () => {
 test("rejection of nonboolean style toggles", () => {
   assert.equal(isPage(withBubble({ bold: "false" })), false);
 });
+
+test("rejection of invalid tail visibility", () => {
+  assert.equal(isPage(withBubble({ showTail: 1 })), false);
+});
