@@ -191,3 +191,13 @@ test("template gutters prevent panel collisions", () => {
     });
   }
 });
+
+test("template margins absorb integer rounding", () => {
+  for (const rows of Object.values(layouts)) {
+    const panels = arrange(rows, () => "unused");
+    assert.equal(panels[0].x, 20);
+    assert.equal(panels[0].y, 20);
+    assert.equal(Math.max(...panels.map(p => p.x + p.width)), 580);
+    assert.equal(Math.max(...panels.map(p => p.y + p.height)), 830);
+  }
+});
