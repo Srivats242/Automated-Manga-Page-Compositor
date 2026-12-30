@@ -49,7 +49,7 @@ The application also supports saving and loading editable projects, allowing use
 
 ### Prerequisites
 
-- Node.js
+- Node.js 22.20 or newer
 - npm
 
 ### Installation
@@ -94,9 +94,9 @@ Open `http://localhost:3000` in your browser.
 ## Project Structure
 
 ```text
+app/page.tsx
 src/
-├── app/
-│   └── page.tsx
+├── lib/book.ts
 ├── components/
 │   ├── MangaEditor.tsx
 │   ├── MangaPanel.tsx
@@ -126,13 +126,39 @@ src/
 | v0.9 | Expanded editing and customization functionality |
 | v1.0 | Save and load editable manga projects |
 
-## Future Improvements
+## Editing a book
 
-- Undo and redo functionality.
-- Additional manga page templates.
-- Layer ordering controls.
-- Multiple-page manga projects.
-- Improved mobile and tablet editing experience.
+The page strip switches between up to 50 pages. **New page** inserts a blank
+page after the current one. **Copy page** duplicates the composition. Choose
+**Earlier** or **Later** to reorder it. Removing a page requires confirmation
+and cannot be undone. Save a project copy before restructuring a book.
+
+Choose one of 13 layouts from **Panel template** to replace panels while keeping
+dialogue. Open **Layers** to select a covered object. Raise or lower it within
+its group. Dialogue always draws above panels.
+
+| Shortcut | Action |
+| --- | --- |
+| Arrow keys | Move the selection one pixel |
+| Shift + arrow | Move ten pixels |
+| Escape | Deselect |
+| Delete | Remove the selected object |
+| Ctrl or Command + Z | Undo |
+| Ctrl or Command + Shift + Z | Redo |
+
+Shortcuts apply in the editor outside text and numeric fields. Up to 30 edits
+are retained on the current page. Changing pages clears undo and redo.
+The canvas scrolls horizontally on smaller screens. The properties panel
+moves below it.
+
+**Export PNG** saves only the active page at 1×, 2× or 3×. Filenames include
+the page number for multi-page projects. **Save Project** keeps the whole book.
+See the [project format](PROJECT_FORMAT.md) for limits and compatibility.
+
+## Validation
+
+Run **npm run validate** on Node.js 22.20 or newer to check project files,
+template geometry, TypeScript, lint and the production build.
 
 ## Author
 
