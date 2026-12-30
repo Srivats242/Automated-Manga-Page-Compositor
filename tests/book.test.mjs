@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { arrange, blankPage, isPage, layouts, MAX_LAYERS, MAX_PAGES, move, parseBook, projectData } from "../src/lib/book.ts";
+
+const bounds = { x: 0, y: 0, width: 100, height: 100 };
+const panel = { ...bounds, id: "p", imageX: 0, imageY: 0, imageScale: 1, imageMode: "panel" };
+const bubble = { ...bounds, id: "b", fontSize: 18, text: "こんにちは" };
+const page = { panels: [panel], bubbles: [bubble] };
+const legacy = projectData([page], 0);
+const book = projectData([page, blankPage()], 1);
+const withPanel = changes => ({ ...page, panels: [{ ...panel, ...changes }] });
+const withBubble = changes => ({ ...page, bubbles: [{ ...bubble, ...changes }] });
+
+test("legacy projects round trip without losing lettering", () => {
+  assert.equal(legacy.version, 1);
+  assert.deepEqual(parseBook(JSON.parse(JSON.stringify(legacy))), { pages: [page], active: 0 });
+});
