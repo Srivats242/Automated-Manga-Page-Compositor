@@ -102,3 +102,7 @@ test("rejection of unsupported artwork interaction modes", () => {
 test("rejection of remote artwork exclusion", () => {
   assert.equal(isPage(withPanel({ image: "https://example.org/image.jpg" })), false);
 });
+
+test("rejection of SVG exclusion", () => {
+  assert.equal(isPage(withPanel({ image: "data:image/svg+xml;base64,QQ==" })), false);
+});
