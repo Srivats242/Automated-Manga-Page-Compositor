@@ -203,7 +203,7 @@ export default function SpeechBubble({
             resizeStart.current = null;
             historyRecorded.current = false;
           }}
-          className="absolute -bottom-2 -right-2 z-30 h-4 w-4 rounded-sm border border-white bg-blue-500"
+          className="absolute -bottom-2 -right-2 z-30 h-5 w-5 touch-none rounded-sm border border-white bg-blue-500"
           style={{
             cursor: "nwse-resize",
             touchAction: "none",
