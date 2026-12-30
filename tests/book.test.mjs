@@ -20,3 +20,9 @@ test("multi-page saves restore the open page", () => {
   assert.equal(book.version, 2);
   assert.deepEqual(parseBook(JSON.parse(JSON.stringify(book))), { pages: [page, blankPage()], active: 1 });
 });
+
+test("blank pages own their layer arrays", () => {
+  const first = blankPage();
+  first.panels.push(panel);
+  assert.equal(blankPage().panels.length, 0);
+});
