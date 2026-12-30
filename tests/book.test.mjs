@@ -26,3 +26,7 @@ test("blank pages own their layer arrays", () => {
   first.panels.push(panel);
   assert.equal(blankPage().panels.length, 0);
 });
+
+test("unknown future versions", () => {
+  assert.throws(() => parseBook({ ...book, version: 3 }));
+});
