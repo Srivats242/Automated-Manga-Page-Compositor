@@ -148,3 +148,7 @@ test("layer count boundary", () => {
   assert.ok(isPage({ panels, bubbles: [] }));
   assert.equal(isPage({ panels, bubbles: [bubble] }), false);
 });
+
+test("valid edge-aligned layers", () => {
+  assert.ok(isPage(withPanel({ x: 500, y: 750 })));
+});
