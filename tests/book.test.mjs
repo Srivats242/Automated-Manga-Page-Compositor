@@ -180,3 +180,14 @@ test("every template produces valid uniquely identified panels", () => {
     assert.equal(panels.length, rows.reduce((n, row) => n + row.length - 1, 0));
   }
 });
+
+test("template gutters prevent panel collisions", () => {
+  for (const rows of Object.values(layouts)) {
+    const panels = arrange(rows, () => "unused");
+    panels.forEach((a, i) => {
+      for (const b of panels.slice(i + 1)) {
+        assert.ok(a.y + a.height + 12 <= b.y || a.x + a.width + 12 <= b.x);
+      }
+    });
+  }
+});
