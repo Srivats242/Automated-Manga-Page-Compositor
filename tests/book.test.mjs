@@ -122,3 +122,7 @@ test("rejection of invalid typography bounds", () => {
 test("rejection of unsupported thought shapes", () => {
   assert.equal(isPage(withBubble({ shape: "star" })), false);
 });
+
+test("rejection of invalid text alignment", () => {
+  assert.equal(isPage(withBubble({ textAlign: "top" })), false);
+});
