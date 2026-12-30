@@ -7,7 +7,7 @@ import MangaPanel from "./MangaPanel";
 import type { SpeechBubble as SpeechBubbleType } from "../types/speechBubble";
 import SpeechBubble from "./SpeechBubble";
 
-import { move, MAX_PAGES, blankPage, parseBook, projectData, type Page } from "../lib/book";
+import { MAX_BYTES, move, MAX_PAGES, blankPage, parseBook, projectData, type Page } from "../lib/book";
 
 const PAGE_WIDTH = 600;
 const PAGE_HEIGHT = 850;
@@ -508,6 +508,7 @@ function undo() {
       type: "application/json",
     });
 
+    if (blob.size > MAX_BYTES) return alert("Project exceeds 50 MiB. Reduce the artwork size before saving.");
     const url = URL.createObjectURL(blob);
 
     const link = document.createElement("a");
@@ -532,6 +533,7 @@ function undo() {
     event.target.value = "";
 
     try {
+      if (file.size > MAX_BYTES) return alert("Choose a project up to 50 MiB.");
       const text = await file.text();
       const project: unknown = JSON.parse(text);
 
