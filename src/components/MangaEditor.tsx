@@ -55,6 +55,7 @@ export default function MangaEditor() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const projectInputRef = useRef<HTMLInputElement>(null);
   const mangaPageRef = useRef<HTMLDivElement>(null);
+  const [resolution, setResolution] = useState(1);
   const [isExporting, setIsExporting] = useState(false);
 
   const [bubbles, setBubbles] = useState<SpeechBubbleType[]>([]);
@@ -585,7 +586,7 @@ function undo() {
       const dataUrl = await toPng(mangaPageRef.current, {
         width: PAGE_WIDTH,
         height: PAGE_HEIGHT,
-        pixelRatio: 1,
+        pixelRatio: resolution,
         backgroundColor: "#ffffff",
       });
 
@@ -640,6 +641,12 @@ function undo() {
         >
           Add Speech Bubble
         </button>
+        <select aria-label="PNG resolution" className="rounded bg-zinc-800 px-2" value={resolution}
+          onChange={e => setResolution(Number(e.target.value))}>
+          <option value={1}>600 × 850</option>
+          <option value={2}>1200 × 1700</option>
+          <option value={3}>1800 × 2550</option>
+        </select>
         <button
           onClick={exportPage}
           disabled={isExporting}
