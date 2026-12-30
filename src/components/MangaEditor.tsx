@@ -7,6 +7,8 @@ import MangaPanel from "./MangaPanel";
 import type { SpeechBubble as SpeechBubbleType } from "../types/speechBubble";
 import SpeechBubble from "./SpeechBubble";
 
+import { blankPage, parseBook, projectData, type Page } from "../lib/book";
+
 const PAGE_WIDTH = 600;
 const PAGE_HEIGHT = 850;
 const MIN_SIZE = 50;
@@ -45,6 +47,8 @@ function constrainArtwork(panel: MangaPanelType): MangaPanelType {
 }
 
 export default function MangaEditor() {
+  const [pages, setPages] = useState<Page[]>(() => [blankPage()]);
+  const [active, setActive] = useState(0);
   const [panels, setPanels] = useState<MangaPanelType[]>([]);
   const [selectedPanelId, setSelectedPanelId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -480,14 +484,23 @@ function undo() {
   }
 
 
+  const book = pages.map((page, index) => index === active ? { panels, bubbles } : page);
+
+  function openPage(next: Page[], index: number) {
+    setPages(next);
+    setActive(index);
+    setPanels(next[index].panels);
+    setBubbles(next[index].bubbles);
+    setPast([]);
+    setFuture([]);
+    setSelectedPanelId(null);
+    setSelectedBubbleId(null);
+    dialogueHistoryRecorded.current = false;
+    numericHistoryRecorded.current = false;
+  }
+
   function saveProject() {
-    const project = {
-      version: 1,
-      pageWidth: PAGE_WIDTH,
-      pageHeight: PAGE_HEIGHT,
-      panels,
-      bubbles,
-    };
+    const project = projectData(book, active);
 
     const json = JSON.stringify(project, null, 2);
 
@@ -522,99 +535,10 @@ function undo() {
       const text = await file.text();
       const project: unknown = JSON.parse(text);
 
-      if (
-        typeof project !== "object" ||
-        project === null ||
-        !("version" in project) ||
-        project.version !== 1 ||
-        !("pageWidth" in project) ||
-        project.pageWidth !== PAGE_WIDTH ||
-        !("pageHeight" in project) ||
-        project.pageHeight !== PAGE_HEIGHT ||
-        !("panels" in project) ||
-        !Array.isArray(project.panels) ||
-        !("bubbles" in project) ||
-        !Array.isArray(project.bubbles)
-      ) {
-        alert("Invalid or unsupported manga project file.");
-        return;
+      const next = parseBook(project);
+      if (window.confirm("Replace the open project with this file?")) {
+        openPage(next.pages, next.active);
       }
-
-      const validPanel = (panel: unknown): panel is MangaPanelType => {
-        if (typeof panel !== "object" || panel === null) return false;
-
-        const p = panel as Record<string, unknown>;
-
-        return (
-          typeof p.id === "string" &&
-          ["x", "y", "width", "height", "imageX", "imageY", "imageScale"]
-            .every((key) =>
-              typeof p[key] === "number" &&
-              Number.isFinite(p[key])
-            ) &&
-          (p.imageMode === "panel" || p.imageMode === "artwork") &&
-          (p.image === undefined ||
-            (typeof p.image === "string" &&
-              /^data:image\/(png|jpeg|webp);base64,/.test(p.image)))
-        );
-      };
-
-      const validBubble = (
-        bubble: unknown
-      ): bubble is SpeechBubbleType => {
-        if (typeof bubble !== "object" || bubble === null) return false;
-
-        const b = bubble as Record<string, unknown>;
-
-        return (
-          typeof b.id === "string" &&
-          typeof b.text === "string" &&
-          ["x", "y", "width", "height", "fontSize"]
-            .every((key) =>
-              typeof b[key] === "number" &&
-              Number.isFinite(b[key])
-            ) &&
-          (b.shape === undefined ||
-            ["oval", "rectangle", "thought"].includes(String(b.shape))) &&
-          (b.textAlign === undefined ||
-            ["left", "center", "right"].includes(String(b.textAlign))) &&
-          (b.showTail === undefined || typeof b.showTail === "boolean") &&
-          (b.bold === undefined || typeof b.bold === "boolean") &&
-          (b.italic === undefined || typeof b.italic === "boolean") &&
-          (b.borderWidth === undefined ||
-            (typeof b.borderWidth === "number" &&
-              Number.isFinite(b.borderWidth))) &&
-          (b.borderColor === undefined ||
-            (typeof b.borderColor === "string" &&
-              /^#[0-9a-fA-F]{6}$/.test(b.borderColor)))
-        );
-      };
-
-      if (
-        !project.panels.every(validPanel) ||
-        !project.bubbles.every(validBubble)
-      ) {
-        alert("The project contains invalid panel or speech bubble data.");
-        return;
-      }
-
-      const confirmed = window.confirm(
-        "Load this project? Your current unsaved work will be replaced."
-      );
-
-      if (!confirmed) return;
-
-      setPanels(project.panels);
-      setBubbles(project.bubbles);
-
-      setPast([]);
-      setFuture([]);
-      
-      dialogueHistoryRecorded.current = false;
-      numericHistoryRecorded.current = false;
-      
-      setSelectedPanelId(null);
-      setSelectedBubbleId(null);
     } catch (error) {
       console.error("Failed to load manga project:", error);
       alert("Unable to read the project file. Please select a valid JSON file.");
@@ -734,7 +658,13 @@ function undo() {
 
       <div className="flex min-h-[calc(100vh-4rem)]">
         <aside className="w-56 border-r border-zinc-700 bg-zinc-800 p-4">
-          <h2 className="mb-4 font-semibold">Tools</h2>
+          <h2 className="mb-2 font-semibold">Page {active + 1} of {book.length}</h2>
+          <div className="tools">
+            {book.map((_, i) => (
+              <button key={i} disabled={i === active} aria-current={i === active ? "page" : undefined}
+                onClick={() => openPage(book, i)}>{i + 1}</button>
+            ))}
+          </div>
           <p className="text-sm text-zinc-400">
             Panels: {panels.length}
           </p>
