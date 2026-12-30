@@ -155,7 +155,7 @@ export default function SpeechBubble({
       }}
     >
       <span
-        className="relative z-10 w-full break-words leading-tight"
+        className="relative z-10 max-h-full w-full overflow-hidden break-words leading-tight"
         style={{
           fontSize: bubble.fontSize,
           textAlign: bubble.textAlign ?? "center",
