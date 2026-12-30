@@ -86,3 +86,7 @@ test("rejection of undersized art panels", () => {
 test("rejection of undersized dialogue boxes", () => {
   assert.equal(isPage(withBubble({ width: 79 })), false);
 });
+
+test("rejection of nonfinite crop coordinates", () => {
+  assert.equal(isPage(withPanel({ imageX: Infinity })), false);
+});
