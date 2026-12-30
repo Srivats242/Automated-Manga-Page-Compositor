@@ -274,9 +274,14 @@ function undo() {
       return;
     }
 
+    if (file.size > 10 * 1024 * 1024) {
+      event.target.value = "";
+      return alert("Choose artwork up to 10 MiB.");
+    }
     const panelId = selectedPanelId;
     const reader = new FileReader();
 
+    reader.onerror = () => alert("Artwork could not be read.");
     reader.onload = () => {
       if (typeof reader.result === "string") {
         updatePanel(panelId, {
