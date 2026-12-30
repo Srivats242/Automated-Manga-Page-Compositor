@@ -7,6 +7,8 @@ import MangaPanel from "./MangaPanel";
 import type { SpeechBubble as SpeechBubbleType } from "../types/speechBubble";
 import SpeechBubble from "./SpeechBubble";
 
+import { arrange, layouts, MAX_LAYERS, MAX_BYTES, move, MAX_PAGES, blankPage, parseBook, projectData, type Page } from "../lib/book";
+
 const PAGE_WIDTH = 600;
 const PAGE_HEIGHT = 850;
 const MIN_SIZE = 50;
@@ -45,11 +47,15 @@ function constrainArtwork(panel: MangaPanelType): MangaPanelType {
 }
 
 export default function MangaEditor() {
+  const [pages, setPages] = useState<Page[]>(() => [blankPage()]);
+  const [active, setActive] = useState(0);
   const [panels, setPanels] = useState<MangaPanelType[]>([]);
   const [selectedPanelId, setSelectedPanelId] = useState<string | null>(null);
+  const pendingImage = useRef<FileReader | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const projectInputRef = useRef<HTMLInputElement>(null);
   const mangaPageRef = useRef<HTMLDivElement>(null);
+  const [resolution, setResolution] = useState(1);
   const [isExporting, setIsExporting] = useState(false);
 
   const [bubbles, setBubbles] = useState<SpeechBubbleType[]>([]);
@@ -137,7 +143,26 @@ function undo() {
     numericHistoryRecorded.current = false;
   }
 
+  function layerLimit() {
+    if (panels.length + bubbles.length < MAX_LAYERS) return false;
+    alert("Page full. Add a new page to keep editing.");
+    return true;
+  }
+
+  const layerIndex = selectedBubble
+    ? bubbles.findIndex(item => item.id === selectedBubble.id)
+    : panels.findIndex(item => item.id === selectedPanelId);
+  const lastLayer = (selectedBubble ? bubbles : panels).length - 1;
+
+  function reorder(index: number) {
+    if (layerIndex < 0 || layerIndex === index) return;
+    recordHistory();
+    if (selectedBubble) setBubbles(move(bubbles, layerIndex, index));
+    else setPanels(move(panels, layerIndex, index));
+  }
+
   function addPanel() {
+    if (layerLimit()) return;
     recordHistory();
 
     const newPanel: MangaPanelType = {
@@ -231,6 +256,7 @@ function undo() {
   }
 
   function duplicatePanel() {
+    if (layerLimit()) return;
     if (!selectedPanel) return;
 
     recordHistory();
@@ -262,9 +288,17 @@ function undo() {
       return;
     }
 
+    if (file.size > 10 * 1024 * 1024) {
+      event.target.value = "";
+      return alert("Choose artwork up to 10 MiB.");
+    }
     const panelId = selectedPanelId;
+    pendingImage.current?.abort();
     const reader = new FileReader();
+    pendingImage.current = reader;
+    recordHistory();
 
+    reader.onerror = () => alert("Artwork could not be read.");
     reader.onload = () => {
       if (typeof reader.result === "string") {
         updatePanel(panelId, {
@@ -306,6 +340,7 @@ function undo() {
   }
   
   function addBubble() {
+    if (layerLimit()) return;
     recordHistory();
 
     const bubble: SpeechBubbleType = {
@@ -428,6 +463,7 @@ function undo() {
   }
 
   function duplicateBubble() {
+    if (layerLimit()) return;
     if (!selectedBubble) return;
 
     recordHistory();
@@ -480,14 +516,24 @@ function undo() {
   }
 
 
+  const book = pages.map((page, index) => index === active ? { panels, bubbles } : page);
+
+  function openPage(next: Page[], index: number) {
+    pendingImage.current?.abort();
+    setPages(next);
+    setActive(index);
+    setPanels(next[index].panels);
+    setBubbles(next[index].bubbles);
+    setPast([]);
+    setFuture([]);
+    setSelectedPanelId(null);
+    setSelectedBubbleId(null);
+    dialogueHistoryRecorded.current = false;
+    numericHistoryRecorded.current = false;
+  }
+
   function saveProject() {
-    const project = {
-      version: 1,
-      pageWidth: PAGE_WIDTH,
-      pageHeight: PAGE_HEIGHT,
-      panels,
-      bubbles,
-    };
+    const project = projectData(book, active);
 
     const json = JSON.stringify(project, null, 2);
 
@@ -495,6 +541,7 @@ function undo() {
       type: "application/json",
     });
 
+    if (blob.size > MAX_BYTES) return alert("Project exceeds 50 MiB. Reduce the artwork size before saving.");
     const url = URL.createObjectURL(blob);
 
     const link = document.createElement("a");
@@ -519,102 +566,14 @@ function undo() {
     event.target.value = "";
 
     try {
+      if (file.size > MAX_BYTES) return alert("Choose a project up to 50 MiB.");
       const text = await file.text();
       const project: unknown = JSON.parse(text);
 
-      if (
-        typeof project !== "object" ||
-        project === null ||
-        !("version" in project) ||
-        project.version !== 1 ||
-        !("pageWidth" in project) ||
-        project.pageWidth !== PAGE_WIDTH ||
-        !("pageHeight" in project) ||
-        project.pageHeight !== PAGE_HEIGHT ||
-        !("panels" in project) ||
-        !Array.isArray(project.panels) ||
-        !("bubbles" in project) ||
-        !Array.isArray(project.bubbles)
-      ) {
-        alert("Invalid or unsupported manga project file.");
-        return;
+      const next = parseBook(project);
+      if (window.confirm("Replace the open project with this file?")) {
+        openPage(next.pages, next.active);
       }
-
-      const validPanel = (panel: unknown): panel is MangaPanelType => {
-        if (typeof panel !== "object" || panel === null) return false;
-
-        const p = panel as Record<string, unknown>;
-
-        return (
-          typeof p.id === "string" &&
-          ["x", "y", "width", "height", "imageX", "imageY", "imageScale"]
-            .every((key) =>
-              typeof p[key] === "number" &&
-              Number.isFinite(p[key])
-            ) &&
-          (p.imageMode === "panel" || p.imageMode === "artwork") &&
-          (p.image === undefined ||
-            (typeof p.image === "string" &&
-              /^data:image\/(png|jpeg|webp);base64,/.test(p.image)))
-        );
-      };
-
-      const validBubble = (
-        bubble: unknown
-      ): bubble is SpeechBubbleType => {
-        if (typeof bubble !== "object" || bubble === null) return false;
-
-        const b = bubble as Record<string, unknown>;
-
-        return (
-          typeof b.id === "string" &&
-          typeof b.text === "string" &&
-          ["x", "y", "width", "height", "fontSize"]
-            .every((key) =>
-              typeof b[key] === "number" &&
-              Number.isFinite(b[key])
-            ) &&
-          (b.shape === undefined ||
-            ["oval", "rectangle", "thought"].includes(String(b.shape))) &&
-          (b.textAlign === undefined ||
-            ["left", "center", "right"].includes(String(b.textAlign))) &&
-          (b.showTail === undefined || typeof b.showTail === "boolean") &&
-          (b.bold === undefined || typeof b.bold === "boolean") &&
-          (b.italic === undefined || typeof b.italic === "boolean") &&
-          (b.borderWidth === undefined ||
-            (typeof b.borderWidth === "number" &&
-              Number.isFinite(b.borderWidth))) &&
-          (b.borderColor === undefined ||
-            (typeof b.borderColor === "string" &&
-              /^#[0-9a-fA-F]{6}$/.test(b.borderColor)))
-        );
-      };
-
-      if (
-        !project.panels.every(validPanel) ||
-        !project.bubbles.every(validBubble)
-      ) {
-        alert("The project contains invalid panel or speech bubble data.");
-        return;
-      }
-
-      const confirmed = window.confirm(
-        "Load this project? Your current unsaved work will be replaced."
-      );
-
-      if (!confirmed) return;
-
-      setPanels(project.panels);
-      setBubbles(project.bubbles);
-
-      setPast([]);
-      setFuture([]);
-      
-      dialogueHistoryRecorded.current = false;
-      numericHistoryRecorded.current = false;
-      
-      setSelectedPanelId(null);
-      setSelectedBubbleId(null);
     } catch (error) {
       console.error("Failed to load manga project:", error);
       alert("Unable to read the project file. Please select a valid JSON file.");
@@ -639,12 +598,13 @@ function undo() {
       const dataUrl = await toPng(mangaPageRef.current, {
         width: PAGE_WIDTH,
         height: PAGE_HEIGHT,
-        pixelRatio: 1,
+        pixelRatio: resolution,
+        filter: node => !(node instanceof Element && node.hasAttribute("data-editor-only")),
         backgroundColor: "#ffffff",
       });
 
       const link = document.createElement("a");
-      link.download = "manga-page.png";
+      link.download = book.length === 1 ? "manga-page.png" : "manga-page-" + String(active + 1).padStart(2, "0") + ".png";
       link.href = dataUrl;
       link.click();
     } catch (error) {
@@ -656,14 +616,45 @@ function undo() {
   }
 
   return (
-    <main className="min-h-screen bg-zinc-900 text-white">
-      <header className="flex h-16 items-center justify-between border-b border-zinc-700 px-6">
+    <main onKeyDown={event => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement ||
+          target instanceof HTMLSelectElement || isExporting || event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (key === "escape") {
+        setSelectedPanelId(null);
+        setSelectedBubbleId(null);
+      }
+      if (key === "delete" && !event.repeat) {
+        if (selectedBubble) deleteBubble();
+        else if (selectedPanel) deletePanel();
+      }
+      if (event.ctrlKey || event.metaKey) {
+        if (key === "z" || key === "y") {
+          event.preventDefault();
+          if (key === "y" || event.shiftKey) redo();
+          else undo();
+        }
+        return;
+      }
+      const item = selectedBubble ?? selectedPanel;
+      if (item && ["ArrowUp", "ArrowDown", "ArrowRight", "ArrowLeft"].includes(event.key)) {
+        event.preventDefault();
+        if (!event.repeat) recordHistory();
+        const step = event.shiftKey ? 10 : 1;
+        const x = item.x + (key === "arrowleft" ? -step : key === "arrowright" ? step : 0);
+        const y = item.y + (key === "arrowup" ? -step : key === "arrowdown" ? step : 0);
+        if (selectedBubble) moveBubble(item.id, x, y);
+        else movePanel(item.id, x, y);
+      }
+    }} inert={isExporting} aria-busy={isExporting} className="min-h-screen bg-zinc-900 text-white">
+      <header className="flex min-h-16 flex-wrap gap-3 py-3 items-center justify-between border-b border-zinc-700 px-6">
         <h1 className="text-xl font-bold">
           Manga Compositor
         </h1>
 
         
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-2">
 
         <button
           onClick={undo}
@@ -694,6 +685,12 @@ function undo() {
         >
           Add Speech Bubble
         </button>
+        <select aria-label="PNG resolution" className="rounded bg-zinc-800 px-2" value={resolution}
+          onChange={e => setResolution(Number(e.target.value))}>
+          <option value={1}>600 × 850</option>
+          <option value={2}>1200 × 1700</option>
+          <option value={3}>1800 × 2550</option>
+        </select>
         <button
           onClick={exportPage}
           disabled={isExporting}
@@ -732,18 +729,95 @@ function undo() {
       </div>
       </header>
 
-      <div className="flex min-h-[calc(100vh-4rem)]">
-        <aside className="w-56 border-r border-zinc-700 bg-zinc-800 p-4">
-          <h2 className="mb-4 font-semibold">Tools</h2>
+      <div className="flex flex-col xl:flex-row min-h-[calc(100vh-4rem)]">
+        <aside className="xl:w-56 shrink-0 border-r border-zinc-700 bg-zinc-800 p-4">
+          <h2 className="mb-2 font-semibold">Page {active + 1} of {book.length}</h2>
+          <div className="tools">
+            <button disabled={book.length >= MAX_PAGES} onClick={() => {
+              const next = book.slice();
+              next.splice(active + 1, 0, blankPage());
+              openPage(next, active + 1);
+            }}>New page</button>
+            {book.map((_, i) => (
+              <button key={i} disabled={i === active} aria-current={i === active ? "page" : undefined}
+                onClick={() => openPage(book, i)}>{i + 1}</button>
+            ))}
+          </div>
+          <div className="tools">
+            <button disabled={book.length >= MAX_PAGES} onClick={() => {
+              const next = book.slice();
+              next.splice(active + 1, 0, structuredClone(book[active]));
+              openPage(next, active + 1);
+            }}>Copy page</button>
+            {[-1, 1].map(delta => (
+              <button key={delta} disabled={!book[active + delta]}
+                onClick={() => openPage(move(book, active, active + delta), active + delta)}>
+                {delta < 0 ? "Earlier" : "Later"}
+              </button>
+            ))}
+            <button disabled={book.length === 1} onClick={() => {
+              if (!window.confirm("Remove this page? This cannot be undone.")) return;
+              const next = book.filter((_, i) => i !== active);
+              openPage(next, Math.min(active, next.length - 1));
+            }}>Remove page</button>
+          </div>
+          <div className="tools">
+            <label htmlFor="layout">Panel template</label>
+            <select id="layout" value="" onChange={event => {
+              const rows = layouts[event.target.value];
+              if (!rows) return;
+              const draft = arrange(rows, () => crypto.randomUUID());
+              if (draft.length + bubbles.length > MAX_LAYERS) return alert("Too many layers.");
+              if (panels.length && !window.confirm("Replace panels and artwork? Dialogue will stay.")) return;
+              recordHistory();
+              setPanels(draft);
+              setSelectedPanelId(null);
+            }}>
+              <option value="" disabled>Choose layout</option>
+              {Object.keys(layouts).map(name => <option key={name}>{name}</option>)}
+            </select>
+          </div>
+          {layerIndex >= 0 && (
+            <div className="tools">
+              <h3 className="w-full text-sm font-medium">Layer order</h3>
+              <button disabled={layerIndex === 0} onClick={() => reorder(layerIndex - 1)}>Lower</button>
+              <button disabled={layerIndex === lastLayer} onClick={() => reorder(layerIndex + 1)}>Raise</button>
+              <button disabled={layerIndex === 0} onClick={() => reorder(0)}>To back</button>
+              <button disabled={layerIndex === lastLayer} onClick={() => reorder(lastLayer)}>To front</button>
+            </div>
+          )}
+          <details className="mb-4">
+            <summary className="cursor-pointer text-sm">Layers ({bubbles.length + panels.length})</summary>
+            <div className="tools mt-2 max-h-52 overflow-auto">
+              {bubbles.map((item, i) => (
+                <button className="w-full truncate text-left" key={item.id} aria-pressed={item === selectedBubble}
+                  onClick={() => { setSelectedBubbleId(item.id); setSelectedPanelId(null); }}>
+                  Text {i + 1} · {item.text.slice(0, 24)}
+                </button>
+              )).reverse()}
+              {panels.map((item, i) => (
+                <button className="w-full text-left" key={item.id} aria-pressed={item === selectedPanel}
+                  onClick={() => { setSelectedPanelId(item.id); setSelectedBubbleId(null); }}>
+                  Panel {i + 1} · {item.image ? "Artwork" : "Empty"}
+                </button>
+              )).reverse()}
+            </div>
+          </details>
           <p className="text-sm text-zinc-400">
-            Panels: {panels.length}
+            Panels: {panels.length} · Bubbles: {bubbles.length}
+          </p>
+          <p className="mt-3 text-xs leading-5 text-zinc-300">
+            Arrow keys move a selection. Hold Shift for 10 pixels. Escape deselects.
+            Undo history resets when switching pages.
           </p>
         </aside>
 
-        <section className="flex flex-1 items-start justify-center overflow-auto bg-zinc-700 p-10">
+        <section className="flex min-w-0 flex-1 items-start overflow-auto bg-zinc-700 p-3 sm:p-8">
           <div
             ref={mangaPageRef}
-            className="relative shrink-0 bg-white shadow-2xl"
+            tabIndex={0}
+            aria-label="Manga page"
+            className="relative mx-auto shrink-0 bg-white shadow-2xl"
             style={{
               width: PAGE_WIDTH,
               height: PAGE_HEIGHT,
@@ -786,7 +860,7 @@ function undo() {
           </div>
         </section>
 
-        <aside className="w-64 shrink-0 border-l border-zinc-700 bg-zinc-800 p-4">
+        <aside className="xl:w-64 shrink-0 border-l border-zinc-700 bg-zinc-800 p-4">
           <h2 className="mb-5 font-semibold">Properties</h2>
 
           

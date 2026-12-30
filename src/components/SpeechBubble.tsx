@@ -155,7 +155,7 @@ export default function SpeechBubble({
       }}
     >
       <span
-        className="relative z-10 w-full break-words leading-tight"
+        className="relative z-10 max-h-full w-full overflow-hidden break-words leading-tight"
         style={{
           fontSize: bubble.fontSize,
           textAlign: bubble.textAlign ?? "center",
@@ -203,7 +203,7 @@ export default function SpeechBubble({
             resizeStart.current = null;
             historyRecorded.current = false;
           }}
-          className="absolute -bottom-2 -right-2 z-30 h-4 w-4 rounded-sm border border-white bg-blue-500"
+          className="absolute -bottom-2 -right-2 z-30 h-5 w-5 touch-none rounded-sm border border-white bg-blue-500"
           style={{
             cursor: "nwse-resize",
             touchAction: "none",
