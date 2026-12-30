@@ -754,6 +754,23 @@ function undo() {
               <button disabled={layerIndex === lastLayer} onClick={() => reorder(lastLayer)}>To front</button>
             </div>
           )}
+          <details className="mb-4">
+            <summary className="cursor-pointer text-sm">Layers ({bubbles.length + panels.length})</summary>
+            <div className="tools mt-2 max-h-52 overflow-auto">
+              {bubbles.map((item, i) => (
+                <button className="w-full truncate text-left" key={item.id} aria-pressed={item === selectedBubble}
+                  onClick={() => { setSelectedBubbleId(item.id); setSelectedPanelId(null); }}>
+                  Text {i + 1} · {item.text.slice(0, 24)}
+                </button>
+              )).reverse()}
+              {panels.map((item, i) => (
+                <button className="w-full text-left" key={item.id} aria-pressed={item === selectedPanel}
+                  onClick={() => { setSelectedPanelId(item.id); setSelectedBubbleId(null); }}>
+                  Panel {i + 1} · {item.image ? "Artwork" : "Empty"}
+                </button>
+              )).reverse()}
+            </div>
+          </details>
           <p className="text-sm text-zinc-400">
             Panels: {panels.length}
           </p>
