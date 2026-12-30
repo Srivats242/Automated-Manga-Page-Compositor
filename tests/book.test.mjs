@@ -78,3 +78,7 @@ test("rejection of right edge overflow", () => {
 test("rejection of bottom edge overflow", () => {
   assert.equal(isPage(withBubble({ y: 751 })), false);
 });
+
+test("rejection of undersized art panels", () => {
+  assert.equal(isPage(withPanel({ height: 49 })), false);
+});
