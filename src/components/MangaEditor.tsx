@@ -149,6 +149,18 @@ function undo() {
     return true;
   }
 
+  const layerIndex = selectedBubble
+    ? bubbles.findIndex(item => item.id === selectedBubble.id)
+    : panels.findIndex(item => item.id === selectedPanelId);
+  const lastLayer = (selectedBubble ? bubbles : panels).length - 1;
+
+  function reorder(index: number) {
+    if (layerIndex < 0 || layerIndex === index) return;
+    recordHistory();
+    if (selectedBubble) setBubbles(move(bubbles, layerIndex, index));
+    else setPanels(move(panels, layerIndex, index));
+  }
+
   function addPanel() {
     if (layerLimit()) return;
     recordHistory();
@@ -733,6 +745,13 @@ function undo() {
               {Object.keys(layouts).map(name => <option key={name}>{name}</option>)}
             </select>
           </div>
+          {layerIndex >= 0 && (
+            <div className="tools">
+              <h3 className="w-full text-sm font-medium">Layer order</h3>
+              <button disabled={layerIndex === 0} onClick={() => reorder(layerIndex - 1)}>Lower</button>
+              <button disabled={layerIndex === lastLayer} onClick={() => reorder(layerIndex + 1)}>Raise</button>
+            </div>
+          )}
           <p className="text-sm text-zinc-400">
             Panels: {panels.length}
           </p>
