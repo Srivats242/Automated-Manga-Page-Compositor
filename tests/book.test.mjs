@@ -165,3 +165,9 @@ test("nonmutating forward reorder", () => {
 test("backward page movement", () => {
   assert.deepEqual(move([1, 2, 3], 2, 0), [3, 1, 2]);
 });
+
+test("ignored reorder at stack boundaries", () => {
+  const start = [1, 2];
+  assert.equal(move(start, 0, -1), start);
+  assert.equal(move(start, 1, 2), start);
+});
