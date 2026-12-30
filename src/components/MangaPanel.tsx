@@ -187,7 +187,7 @@ export default function MangaPanel({
           onPointerMove={resize}
           onPointerUp={stopResize}
           onPointerCancel={stopResize}
-          className="absolute -bottom-2 -right-2 z-10 h-4 w-4 cursor-nwse-resize rounded-sm bg-blue-500"
+          className="absolute -bottom-2 -right-2 z-10 h-5 w-5 touch-none cursor-nwse-resize rounded-sm bg-blue-500"
           style={{ touchAction: "none" }}
         />
       )}
