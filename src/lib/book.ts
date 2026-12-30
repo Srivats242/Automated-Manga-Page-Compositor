@@ -10,3 +10,13 @@ export const MAX_BYTES = 50 * 1024 * 1024;
 function object(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
+
+function within(value: unknown, low: number, high: number): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value >= low && value <= high;
+}
+
+function rectangle(item: Record<string, unknown>, width: number, height: number) {
+  return typeof item.id === "string" && !!item.id.trim() &&
+    within(item.width, width, 600) && within(item.height, height, 850) &&
+    within(item.x, 0, 600 - item.width) && within(item.y, 0, 850 - item.height);
+}
