@@ -670,6 +670,13 @@ function undo() {
                 onClick={() => openPage(book, i)}>{i + 1}</button>
             ))}
           </div>
+          <div className="tools">
+            <button disabled={book.length >= MAX_PAGES} onClick={() => {
+              const next = book.slice();
+              next.splice(active + 1, 0, structuredClone(book[active]));
+              openPage(next, active + 1);
+            }}>Copy page</button>
+          </div>
           <p className="text-sm text-zinc-400">
             Panels: {panels.length}
           </p>
