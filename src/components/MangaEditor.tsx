@@ -568,7 +568,7 @@ function undo() {
       });
 
       const link = document.createElement("a");
-      link.download = "manga-page.png";
+      link.download = book.length === 1 ? "manga-page.png" : "manga-page-" + String(active + 1).padStart(2, "0") + ".png";
       link.href = dataUrl;
       link.click();
     } catch (error) {
